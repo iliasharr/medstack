@@ -6,6 +6,7 @@ import Register from './pages/Register'
 import QuestionList from './pages/QuestionList'
 import QuestionDetail from './pages/QuestionDetail'
 import AskQuestion from './pages/AskQuestion'
+import Profile from './pages/Profile'
 
 function App() {
   return (
@@ -15,6 +16,7 @@ function App() {
         <Route path="questions" element={<QuestionList />} />
         <Route path="questions/:id" element={<QuestionDetail />} />
         <Route path="ask" element={<AskQuestion />} />
+        <Route path="profile/:username" element={<Profile />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
       </Route>

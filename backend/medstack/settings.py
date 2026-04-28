@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     'tags',
     'notifications',
     'moderation',
+    'comments',
 ]
 
 MIDDLEWARE = [

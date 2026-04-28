@@ -6,6 +6,7 @@ import { useAuth } from '../hooks/useAuth'
 import type { Question, Answer } from '../types'
 import ReactMarkdown from 'react-markdown'
 import { ThumbsUp, ThumbsDown, CheckCircle, MessageSquare, ArrowLeft, Loader2 } from 'lucide-react'
+import CommentSection from '../components/CommentSection'
 
 export default function QuestionDetail() {
   const { id } = useParams<{ id: string }>()
@@ -104,6 +105,7 @@ export default function QuestionDetail() {
             <div className="mt-4 text-xs text-gray-400">
               Posée par {question.author.username} • {new Date(question.created_at).toLocaleString('fr-FR')}
             </div>
+            <CommentSection questionId={question.id} />
           </div>
         </div>
       </div>
@@ -147,6 +149,7 @@ export default function QuestionDetail() {
                     </button>
                   )}
                 </div>
+                <CommentSection answerId={a.id} />
               </div>
             </div>
           </div>

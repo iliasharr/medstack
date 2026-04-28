@@ -1,6 +1,6 @@
 import { Link, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { Activity, LogOut, PlusCircle, Search } from 'lucide-react'
+import { Activity, LogOut, PlusCircle, Search, User } from 'lucide-react'
 
 export default function Layout() {
   const { user, isAuthenticated, logout } = useAuth()
@@ -39,6 +39,13 @@ export default function Layout() {
                 >
                   <PlusCircle className="w-4 h-4" />
                   Poser une question
+                </Link>
+                <Link
+                  to={`/profile/${user?.username}`}
+                  className="text-sm hover:underline"
+                  title="Mon profil"
+                >
+                  <User className="w-4 h-4" />
                 </Link>
                 <button
                   onClick={logout}
