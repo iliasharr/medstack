@@ -1,0 +1,182 @@
+import { useState } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import apiClient from '../api/client'
+import { useAuth } from '../hooks/useAuth'
+import type { Question, Answer } from '../types'
+import ReactMarkdown from 'react-markdown'
+import { ThumbsUp, ThumbsDown, CheckCircle, MessageSquare, ArrowLeft, Loader2 } from 'lucide-react'
+
+export default function QuestionDetail() {
+  const { id } = useParams<{ id: string }>()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const { user } = useAuth()
+  const [answerContent, setAnswerContent] = useState('')
+  const [answerRefs, setAnswerRefs] = useState('')
+
+  const { data: question, isLoading } = useQuery<Question>({
+    queryKey: ['question', id],
+    queryFn: async () => {
+      const res = await apiClient.get(`/questions/${id}/`)
+      return res.data
+    },
+  })
+
+  const { data: answers } = useQuery<Answer[]>({
+    queryKey: ['answers', id],
+    queryFn: async () => {
+      const res = await apiClient.get(`/answers/question/${id}/`)
+      return res.data
+    },
+    enabled: !!id,
+  })
+
+  const voteQuestion = useMutation({
+    mutationFn: async (value: number) => {
+      await apiClient.post(`/votes/question/${id}/`, { value })
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['question', id] }),
+  })
+
+  const voteAnswer = useMutation({
+    mutationFn: async ({ answerId, value }: { answerId: number; value: number }) => {
+      await apiClient.post(`/votes/answer/${answerId}/`, { value })
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['answers', id] }),
+  })
+
+  const acceptAnswer = useMutation({
+    mutationFn: async (answerId: number) => {
+      await apiClient.post(`/questions/${id}/accept/`, { answer_id: answerId })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['question', id] })
+      queryClient.invalidateQueries({ queryKey: ['answers', id] })
+    },
+  })
+
+  const postAnswer = useMutation({
+    mutationFn: async () => {
+      await apiClient.post(`/answers/question/${id}/`, { content: answerContent, references: answerRefs })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['answers', id] })
+      queryClient.invalidateQueries({ queryKey: ['question', id] })
+      setAnswerContent('')
+      setAnswerRefs('')
+    },
+  })
+
+  if (isLoading || !question) return <p className="text-gray-500">Chargement...</p>
+
+  return (
+    <div className="space-y-6">
+      <button onClick={() => navigate('/questions')} className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800">
+        <ArrowLeft className="w-4 h-4" /> Retour aux questions
+      </button>
+
+      <div className="bg-white p-6 rounded-lg shadow-sm border">
+        <div className="flex gap-4">
+          <div className="flex flex-col items-center gap-2">
+            <button onClick={() => voteQuestion.mutate(1)} className="text-gray-400 hover:text-green-600">
+              <ThumbsUp className="w-6 h-6" />
+            </button>
+            <span className="font-bold text-lg">{question.score}</span>
+            <button onClick={() => voteQuestion.mutate(-1)} className="text-gray-400 hover:text-red-600">
+              <ThumbsDown className="w-6 h-6" />
+            </button>
+          </div>
+          <div className="flex-1">
+            <h1 className="text-2xl font-bold text-gray-900">{question.title}</h1>
+            <div className="flex gap-2 mt-2 mb-4">
+              {question.tags.map((t) => (
+                <span key={t.id} className="bg-medical-50 text-medical-700 text-xs px-2 py-0.5 rounded-full">{t.name}</span>
+              ))}
+              <span className={`text-xs px-2 py-0.5 rounded-full ${question.status === 'resolved' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>{question.status}</span>
+            </div>
+            <div className="prose max-w-none text-gray-700">
+              <ReactMarkdown>{question.content}</ReactMarkdown>
+            </div>
+            {question.image && (
+              <img src={`http://127.0.0.1:8000${question.image}`} alt="Question" className="mt-4 max-h-64 rounded border" />
+            )}
+            <div className="mt-4 text-xs text-gray-400">
+              Posée par {question.author.username} • {new Date(question.created_at).toLocaleString('fr-FR')}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-xl font-bold flex items-center gap-2">
+          <MessageSquare className="w-5 h-5" />
+          {answers?.length || 0} Réponse(s)
+        </h2>
+        {answers?.map((a) => (
+          <div key={a.id} className={`bg-white p-5 rounded-lg shadow-sm border ${a.is_accepted ? 'border-green-400 ring-1 ring-green-200' : ''}`}>
+            <div className="flex gap-4">
+              <div className="flex flex-col items-center gap-2">
+                <button onClick={() => voteAnswer.mutate({ answerId: a.id, value: 1 })} className="text-gray-400 hover:text-green-600">
+                  <ThumbsUp className="w-5 h-5" />
+                </button>
+                <span className="font-bold">{a.score}</span>
+                <button onClick={() => voteAnswer.mutate({ answerId: a.id, value: -1 })} className="text-gray-400 hover:text-red-600">
+                  <ThumbsDown className="w-5 h-5" />
+                </button>
+                {a.is_accepted && <CheckCircle className="w-6 h-6 text-green-600" />}
+              </div>
+              <div className="flex-1">
+                <div className="prose max-w-none text-gray-700 text-sm">
+                  <ReactMarkdown>{a.content}</ReactMarkdown>
+                </div>
+                {a.references && (
+                  <div className="mt-3 text-sm text-gray-500">
+                    <span className="font-semibold">Références :</span>
+                    <p className="italic">{a.references}</p>
+                  </div>
+                )}
+                <div className="mt-3 text-xs text-gray-400 flex justify-between items-center">
+                  <span>par {a.author.username} • {new Date(a.created_at).toLocaleString('fr-FR')}</span>
+                  {!a.is_accepted && user && question.author.id === user.id && (
+                    <button
+                      onClick={() => acceptAnswer.mutate(a.id)}
+                      className="text-green-600 hover:underline text-xs font-semibold"
+                    >
+                      Accepter cette réponse
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="bg-white p-5 rounded-lg shadow-sm border">
+        <h3 className="font-bold mb-3">Votre réponse</h3>
+        <textarea
+          className="w-full border rounded px-3 py-2 h-32 focus:outline-none focus:ring-2 focus:ring-medical-500"
+          placeholder="Rédigez votre réponse en Markdown..."
+          value={answerContent}
+          onChange={(e) => setAnswerContent(e.target.value)}
+        />
+        <input
+          type="text"
+          className="w-full border rounded px-3 py-2 mt-2 text-sm"
+          placeholder="Références bibliographiques (optionnel)"
+          value={answerRefs}
+          onChange={(e) => setAnswerRefs(e.target.value)}
+        />
+        <button
+          onClick={() => postAnswer.mutate()}
+          disabled={postAnswer.isPending || !answerContent.trim()}
+          className="mt-3 bg-medical-600 text-white px-4 py-2 rounded font-semibold hover:bg-medical-700 transition disabled:opacity-50 flex items-center gap-2"
+        >
+          {postAnswer.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+          Publier la réponse
+        </button>
+      </div>
+    </div>
+  )
+}
