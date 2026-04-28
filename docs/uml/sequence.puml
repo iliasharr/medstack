@@ -1,0 +1,43 @@
+@startuml
+actor "Médecin" as Doctor
+participant "Frontend\nReact" as FE
+participant "API\nDjango DRF" as API
+participant "Modèle\nQuestion" as Model
+participant "Base de données" as DB
+
+Doctor -> FE : Remplir formulaire question
+FE -> API : POST /api/questions/\n{title, content, tags}
+API -> API : Vérifier JWT token
+API -> API : Appel IA modération\n(analyze_text)
+alt Contenu à risque
+    API --> FE : 400 + warning
+else Contenu acceptable
+    API -> Model : Question.objects.create(...)
+    Model -> DB : INSERT question
+    DB --> Model : OK
+    Model --> API : instance
+    API --> FE : 201 Created + question
+    FE --> Doctor : Afficher question
+end
+
+Doctor -> FE : Consulter réponses
+FE -> API : GET /api/questions/{id}/
+API -> Model : Question.objects.get(id)
+Model -> DB : SELECT
+DB --> Model : données
+Model --> API : question
+API --> FE : JSON question + answers
+FE --> Doctor : Afficher page détail
+
+Doctor -> FE : Accepter réponse #42
+FE -> API : POST /api/questions/{id}/accept/\n{answer_id: 42}
+API -> Model : Mettre à jour accepted_answer
+Model -> DB : UPDATE
+DB --> Model : OK
+API -> Model : answer.author.update_reputation(10)
+Model -> DB : UPDATE user
+DB --> Model : OK
+API --> FE : 200 OK
+FE --> Doctor : Statut mis à jour
+
+@enduml

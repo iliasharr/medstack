@@ -1,0 +1,121 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class User {
+  +id: int
+  +username: string
+  +email: string
+  +role: enum
+  +reputation_score: int
+  +is_verified: boolean
+  +inpe_number: string
+  +diploma: string
+  +bio: text
+  +avatar: Image
+  +created_at: datetime
+  +update_reputation(delta)
+  +check_badges()
+}
+
+class Specialty {
+  +id: int
+  +name: string
+  +description: text
+}
+
+class Badge {
+  +id: int
+  +name: enum
+  +awarded_at: datetime
+}
+
+class Tag {
+  +id: int
+  +name: string
+  +description: text
+  +category: enum
+}
+
+class Question {
+  +id: int
+  +title: string
+  +content: text
+  +status: enum
+  +question_type: enum
+  +views_count: int
+  +created_at: datetime
+  +updated_at: datetime
+  +score(): int
+  +answer_count(): int
+}
+
+class Answer {
+  +id: int
+  +content: text
+  +references: text
+  +created_at: datetime
+  +updated_at: datetime
+  +score(): int
+  +is_accepted(): boolean
+}
+
+class Comment {
+  +id: int
+  +content: text
+  +created_at: datetime
+  +updated_at: datetime
+}
+
+class QuestionVote {
+  +id: int
+  +value: int
+  +created_at: datetime
+}
+
+class AnswerVote {
+  +id: int
+  +value: int
+  +created_at: datetime
+}
+
+class Notification {
+  +id: int
+  +verb: string
+  +target_url: string
+  +read: boolean
+  +created_at: datetime
+}
+
+class Report {
+  +id: int
+  +content_type: string
+  +object_id: int
+  +reason: enum
+  +description: text
+  +status: enum
+  +created_at: datetime
+  +resolved_at: datetime
+}
+
+User "1" --> "0..*" Specialty : specialties
+User "1" --> "0..*" Badge : badges
+User "1" --> "0..*" Question : questions
+User "1" --> "0..*" Answer : answers
+User "1" --> "0..*" Comment : comments
+User "1" --> "0..*" Notification : notifications
+User "1" --> "0..*" Report : reports_made
+User "1" --> "0..*" Report : reports_handled
+
+Question "1" --> "0..*" Tag : tags
+Question "1" --> "0..*" Answer : answers
+Question "1" --> "0..1" Answer : accepted_answer
+Question "1" --> "0..*" Comment : comments
+Question "1" --> "0..*" QuestionVote : votes
+Question "1" --> "0..1" Specialty : specialty
+
+Answer "1" --> "0..*" Comment : comments
+Answer "1" --> "0..*" AnswerVote : votes
+
+Comment "1" --> "0..*" Comment : replies
+
+@enduml

@@ -1,0 +1,54 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Visiteur" as Visitor
+actor "Patient" as Patient
+actor "Étudiant" as Student
+actor "Médecin" as Doctor
+actor "Modérateur" as Moderator
+
+rectangle MedStack {
+    usecase "S'inscrire / Se connecter" as UC1
+    usecase "Consulter questions" as UC2
+    usecase "Rechercher par tags" as UC3
+    usecase "Poser une question" as UC4
+    usecase "Répondre à une question" as UC5
+    usecase "Voter (+1 / -1)" as UC6
+    usecase "Accepter une réponse" as UC7
+    usecase "Commenter" as UC8
+    usecase "Signaler du contenu" as UC9
+    usecase "Modérer (clôturer, valider)" as UC10
+    usecase "Gérer profil & badges" as UC11
+    usecase "Vérifier professionnel (INPE)" as UC12
+    usecase "Analyser IA contenu" as UC13
+}
+
+Visitor --> UC1
+Visitor --> UC2
+Visitor --> UC3
+
+Patient --> UC4
+Patient --> UC8
+Patient --> UC9
+
+Student --> UC4
+Student --> UC5
+Student --> UC6
+Student --> UC8
+
+Doctor --> UC4
+Doctor --> UC5
+Doctor --> UC6
+Doctor --> UC7
+Doctor --> UC8
+Doctor --> UC11
+Doctor --> UC12
+
+Moderator --> UC10
+Moderator --> UC13
+
+UC12 ..> UC4 : <<include>>
+UC13 ..> UC10 : <<extend>>
+
+@enduml
