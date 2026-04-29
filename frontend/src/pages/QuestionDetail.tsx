@@ -7,6 +7,7 @@ import type { Question, Answer } from '../types'
 import ReactMarkdown from 'react-markdown'
 import { ThumbsUp, ThumbsDown, CheckCircle, MessageSquare, ArrowLeft, Loader2 } from 'lucide-react'
 import CommentSection from '../components/CommentSection'
+import ReportButton from '../components/ReportButton'
 
 export default function QuestionDetail() {
   const { id } = useParams<{ id: string }>()
