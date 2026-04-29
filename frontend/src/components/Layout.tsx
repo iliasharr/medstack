@@ -1,6 +1,7 @@
 import { Link, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { Activity, LogOut, PlusCircle, Search, User } from 'lucide-react'
+import NotificationBell from './NotificationBell'
 
 export default function Layout() {
   const { user, isAuthenticated, logout } = useAuth()
@@ -40,6 +41,7 @@ export default function Layout() {
                   <PlusCircle className="w-4 h-4" />
                   Poser une question
                 </Link>
+                <NotificationBell />
                 <Link
                   to={`/profile/${user?.username}`}
                   className="text-sm hover:underline"
