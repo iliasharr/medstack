@@ -1,17 +1,20 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import apiClient from '../api/client'
 import type { Tag, Specialty, Question } from '../types'
-import { Loader2 } from 'lucide-react'
+import { Loader2, ImagePlus } from 'lucide-react'
 
 export default function AskQuestion() {
   const navigate = useNavigate()
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const [title, setTitle] = useState('')
   const [content, setContent] = useState('')
   const [qType, setQType] = useState('theoretical')
   const [selectedTags, setSelectedTags] = useState<number[]>([])
   const [specialty, setSpecialty] = useState<number | ''>('')
+  const [image, setImage] = useState<File | null>(null)
+  const [imagePreview, setImagePreview] = useState<string | null>(null)
 
   const { data: tags } = useQuery<Tag[]>({
     queryKey: ['tags'],
@@ -31,12 +34,16 @@ export default function AskQuestion() {
 
   const createQuestion = useMutation<Question, Error, void>({
     mutationFn: async () => {
-      const res = await apiClient.post('/questions/', {
-        title,
-        content,
-        question_type: qType,
-        specialty: specialty || undefined,
-        tag_ids: selectedTags,
+      const formData = new FormData()
+      formData.append('title', title)
+      formData.append('content', content)
+      formData.append('question_type', qType)
+      if (specialty) formData.append('specialty', String(specialty))
+      selectedTags.forEach((tid) => formData.append('tag_ids', String(tid)))
+      if (image) formData.append('image', image)
+
+      const res = await apiClient.post('/questions/', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
       })
       return res.data as Question
     },
@@ -47,6 +54,18 @@ export default function AskQuestion() {
 
   const toggleTag = (id: number) => {
     setSelectedTags((prev) => (prev.includes(id) ? prev.filter((t) => t !== id) : [...prev, id]))
+  }
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null
+    setImage(file)
+    if (file) {
+      const reader = new FileReader()
+      reader.onloadend = () => setImagePreview(reader.result as string)
+      reader.readAsDataURL(file)
+    } else {
+      setImagePreview(null)
+    }
   }
 
   return (
@@ -105,6 +124,29 @@ export default function AskQuestion() {
             placeholder="Décrivez votre question en détail... Vous pouvez utiliser du Markdown."
           />
         </div>
+
+        <div>
+          <label className="block text-sm font-medium mb-1">Image (anonymisée)</label>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={handleImageChange}
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="flex items-center gap-2 border border-dashed border-gray-300 rounded px-4 py-3 text-sm text-gray-600 hover:border-medical-500 hover:text-medical-600 transition w-full justify-center"
+          >
+            <ImagePlus className="w-5 h-5" />
+            {image ? image.name : 'Cliquez pour ajouter une image (radio, ECG, histologie...)'}
+          </button>
+          {imagePreview && (
+            <img src={imagePreview} alt="Prévisualisation" className="mt-2 max-h-48 rounded border" />
+          )}
+        </div>
+
         {createQuestion.isError && (
           <p className="text-red-600 text-sm">Erreur lors de la création. Vérifiez les champs.</p>
         )}

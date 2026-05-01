@@ -103,8 +103,9 @@ export default function QuestionDetail() {
             {question.image && (
               <img src={`http://127.0.0.1:8000${question.image}`} alt="Question" className="mt-4 max-h-64 rounded border" />
             )}
-            <div className="mt-4 text-xs text-gray-400">
-              Posée par {question.author.username} • {new Date(question.created_at).toLocaleString('fr-FR')}
+            <div className="mt-4 text-xs text-gray-400 flex justify-between items-center">
+              <span>Posée par {question.author.username} • {new Date(question.created_at).toLocaleString('fr-FR')}</span>
+              <ReportButton contentType="question" objectId={question.id} />
             </div>
             <CommentSection questionId={question.id} />
           </div>
@@ -141,14 +142,17 @@ export default function QuestionDetail() {
                 )}
                 <div className="mt-3 text-xs text-gray-400 flex justify-between items-center">
                   <span>par {a.author.username} • {new Date(a.created_at).toLocaleString('fr-FR')}</span>
-                  {!a.is_accepted && user && question.author.id === user.id && (
-                    <button
-                      onClick={() => acceptAnswer.mutate(a.id)}
-                      className="text-green-600 hover:underline text-xs font-semibold"
-                    >
-                      Accepter cette réponse
-                    </button>
-                  )}
+                  <div className="flex items-center gap-3">
+                    {!a.is_accepted && user && question.author.id === user.id && (
+                      <button
+                        onClick={() => acceptAnswer.mutate(a.id)}
+                        className="text-green-600 hover:underline text-xs font-semibold"
+                      >
+                        Accepter cette réponse
+                      </button>
+                    )}
+                    <ReportButton contentType="answer" objectId={a.id} />
+                  </div>
                 </div>
                 <CommentSection answerId={a.id} />
               </div>

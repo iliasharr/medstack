@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import apiClient from '../api/client'
 import { Flag } from 'lucide-react'
 
@@ -12,7 +12,6 @@ export default function ReportButton({ contentType, objectId }: ReportButtonProp
   const [showForm, setShowForm] = useState(false)
   const [reason, setReason] = useState('inappropriate')
   const [description, setDescription] = useState('')
-  const queryClient = useQueryClient()
 
   const report = useMutation({
     mutationFn: async () => {

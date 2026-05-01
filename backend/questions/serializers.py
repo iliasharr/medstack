@@ -42,6 +42,16 @@ class QuestionCreateSerializer(serializers.ModelSerializer):
         model = Question
         fields = ["title", "content", "question_type", "specialty", "tag_ids", "image"]
 
+    def to_internal_value(self, data):
+        # Handle multipart form-data where tag_ids may come as repeated fields or single string
+        if isinstance(data, dict):
+            tag_ids = data.getlist("tag_ids") if hasattr(data, "getlist") else data.get("tag_ids", [])
+            if tag_ids and not isinstance(tag_ids, list):
+                tag_ids = [tag_ids]
+            data = dict(data)
+            data["tag_ids"] = [int(t) for t in tag_ids if str(t).isdigit()]
+        return super().to_internal_value(data)
+
     def create(self, validated_data):
         tag_ids = validated_data.pop("tag_ids", [])
         question = Question.objects.create(**validated_data)
