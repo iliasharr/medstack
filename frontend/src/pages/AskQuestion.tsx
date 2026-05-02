@@ -1,9 +1,9 @@
-import { useState, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState, useRef, useEffect } from 'react'
+import { useNavigate, Link } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import apiClient from '../api/client'
 import type { Tag, Specialty, Question } from '../types'
-import { Loader2, ImagePlus } from 'lucide-react'
+import { Loader2, ImagePlus, AlertTriangle } from 'lucide-react'
 
 export default function AskQuestion() {
   const navigate = useNavigate()
@@ -15,6 +15,7 @@ export default function AskQuestion() {
   const [specialty, setSpecialty] = useState<number | ''>('')
   const [image, setImage] = useState<File | null>(null)
   const [imagePreview, setImagePreview] = useState<string | null>(null)
+  const [aiWarning, setAiWarning] = useState<string | null>(null)
 
   const { data: tags } = useQuery<Tag[]>({
     queryKey: ['tags'],
@@ -31,6 +32,39 @@ export default function AskQuestion() {
       return res.data.results || res.data
     },
   })
+
+  const { data: similarQuestions } = useQuery<Question[]>({
+    queryKey: ['similar-questions', title],
+    queryFn: async () => {
+      if (title.length < 5) return []
+      const res = await apiClient.get('/questions/', { params: { search: title, limit: 3 } })
+      return (res.data.results || []).slice(0, 3) as Question[]
+    },
+    enabled: title.length >= 5,
+  })
+
+  const aiCheck = useMutation({
+    mutationFn: async (text: string) => {
+      const res = await apiClient.post('/moderation/ai-check/', { text })
+      return res.data as { risk_level: string; message: string }
+    },
+    onSuccess: (data) => {
+      if (data.risk_level === 'high' || data.risk_level === 'medium') {
+        setAiWarning(data.message)
+      } else {
+        setAiWarning(null)
+      }
+    },
+  })
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (content.length > 20) {
+        aiCheck.mutate(content)
+      }
+    }, 1500)
+    return () => clearTimeout(timer)
+  }, [content])
 
   const createQuestion = useMutation<Question, Error, void>({
     mutationFn: async () => {
@@ -82,6 +116,20 @@ export default function AskQuestion() {
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Résumez votre question en une phrase"
           />
+          {similarQuestions && similarQuestions.length > 0 && (
+            <div className="mt-2 bg-yellow-50 border border-yellow-200 rounded p-2 text-sm">
+              <p className="font-semibold text-yellow-800 mb-1">Questions similaires trouvées :</p>
+              <ul className="space-y-1">
+                {similarQuestions.map((q) => (
+                  <li key={q.id}>
+                    <Link to={`/questions/${q.id}`} className="text-medical-700 hover:underline">
+                      {q.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
         <div>
           <label className="block text-sm font-medium mb-1">Type de question *</label>
@@ -91,9 +139,9 @@ export default function AskQuestion() {
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">Spécialité</label>
+          <label className="block text-sm font-medium mb-1">Specialite</label>
           <select className="w-full border rounded px-3 py-2" value={specialty} onChange={(e) => setSpecialty(Number(e.target.value) || '')}>
-            <option value="">-- Sélectionner --</option>
+            <option value="">-- Selectionner --</option>
             {specialties?.map((s) => (
               <option key={s.id} value={s.id}>{s.name}</option>
             ))}
@@ -115,18 +163,33 @@ export default function AskQuestion() {
           </div>
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">Description détaillée (Markdown) *</label>
+          <label className="block text-sm font-medium mb-1">Description detaillee (Markdown) *</label>
           <textarea
             required
             className="w-full border rounded px-3 py-2 h-48 focus:outline-none focus:ring-2 focus:ring-medical-500 font-mono text-sm"
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            placeholder="Décrivez votre question en détail... Vous pouvez utiliser du Markdown."
+            placeholder="Decrivez votre question en detail... Vous pouvez utiliser du Markdown."
           />
+          {aiWarning && (
+            <div className="mt-2 flex items-start gap-2 bg-red-50 border border-red-200 rounded p-3 text-sm text-red-700">
+              <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-semibold">{aiWarning}</p>
+                <p className="text-xs mt-1">La plateforme ne remplace pas une consultation medicale. Un moderateur pourra examiner ce contenu.</p>
+              </div>
+            </div>
+          )}
+          {aiCheck.isPending && (
+            <p className="text-xs text-gray-400 mt-1 flex items-center gap-1">
+              <Loader2 className="w-3 h-3 animate-spin" />
+              Analyse IA du contenu en cours...
+            </p>
+          )}
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1">Image (anonymisée)</label>
+          <label className="block text-sm font-medium mb-1">Image (anonymisee)</label>
           <input
             ref={fileInputRef}
             type="file"
@@ -143,12 +206,12 @@ export default function AskQuestion() {
             {image ? image.name : 'Cliquez pour ajouter une image (radio, ECG, histologie...)'}
           </button>
           {imagePreview && (
-            <img src={imagePreview} alt="Prévisualisation" className="mt-2 max-h-48 rounded border" />
+            <img src={imagePreview} alt="Previsualisation" className="mt-2 max-h-48 rounded border" />
           )}
         </div>
 
         {createQuestion.isError && (
-          <p className="text-red-600 text-sm">Erreur lors de la création. Vérifiez les champs.</p>
+          <p className="text-red-600 text-sm">Erreur lors de la creation. Verifiez les champs.</p>
         )}
         <button
           onClick={() => createQuestion.mutate()}
