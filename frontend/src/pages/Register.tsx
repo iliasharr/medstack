@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { Loader2, Stethoscope } from 'lucide-react'
+import type { AxiosError } from 'axios'
 
 export default function Register() {
   const [form, setForm] = useState({
@@ -87,7 +88,7 @@ export default function Register() {
         )}
         {registerError && (
           <p className="text-red-600 text-sm">
-            {(registerError as any)?.response?.data?.detail || 'Erreur lors de l\'inscription. Vérifiez les champs.'}
+            {(registerError as AxiosError<{ detail?: string }>)?.response?.data?.detail || 'Erreur lors de l\'inscription. Vérifiez les champs.'}
           </p>
         )}
         <button

@@ -14,6 +14,8 @@ export interface User {
   badges: Badge[]
   avatar?: string
   created_at: string
+  following_count: number
+  followers_count: number
 }
 
 export interface Specialty {

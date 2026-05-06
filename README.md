@@ -5,22 +5,27 @@ Plateforme web collaborative inspirée de Stack Overflow, dédiée au domaine m�
 ## Stack technique
 
 - **Frontend** : React 18 + TypeScript + Vite + Tailwind CSS + React Query
-- **Backend** : Django 5 + Django REST Framework + JWT Auth
-- **Base de données** : SQLite (développement)
+- **Backend** : Django 5 + Django REST Framework + JWT Auth + OAuth (django-allauth)
+- **Base de données** : SQLite (développement) / PostgreSQL (production)
 - **IA** : API OpenAI / Cloud AI pour modération (configurable)
 
 ## Fonctionnalités
 
-- [x] Inscription / Authentification JWT (Patient, Étudiant, Médecin)
-- [x] Profils utilisateurs avec vérification INPE
-- [x] Questions & Réponses avec Markdown
-- [x] Système de votes (+1 / -1) et réputation
+- [x] Inscription / Authentification JWT + OAuth Google (Patient, Étudiant, Médecin, Modérateur)
+- [x] Profils utilisateurs avec vérification INPE, spécialités et badges
+- [x] Questions & Réponses avec Markdown et images anonymisées
+- [x] Système de votes (+1 / -1) et réputation dynamique
 - [x] Réponses acceptées et résolution de questions
-- [x] Tags médicaux et recherche
-- [x] Modération et signalements
-- [x] Interface d'administration Django
-- [ ] Notifications en temps réel (base prête)
-- [ ] Intégration IA modération (base prête)
+- [x] Tags médicaux (CIM-10, spécialités) et recherche full-text
+- [x] Commentaires threadés avec mentions (@username)
+- [x] Notifications automatiques (réponses, votes, commentaires, mentions)
+- [x] Abonnements à des utilisateurs et des tags
+- [x] Fil d'actualité personnalisé
+- [x] Modération communautaire et signalements
+- [x] Clôture de questions (modérateurs / médecins)
+- [x] Modération IA par API Gemini/OpenAI (et mots-clés en secours)
+- [x] Interface d'administration Django personnalisée
+- [x] Privilèges débloqués selon la réputation
 
 ## Démarrage rapide
 

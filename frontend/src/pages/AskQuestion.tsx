@@ -64,7 +64,7 @@ export default function AskQuestion() {
       }
     }, 1500)
     return () => clearTimeout(timer)
-  }, [content])
+  }, [content, aiCheck])
 
   const createQuestion = useMutation<Question, Error, void>({
     mutationFn: async () => {

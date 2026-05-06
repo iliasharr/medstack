@@ -60,3 +60,29 @@ class Badge(models.Model):
 
     class Meta:
         unique_together = [["user", "name"]]
+
+
+class Follow(models.Model):
+    follower = models.ForeignKey(User, on_delete=models.CASCADE, related_name="following")
+    following = models.ForeignKey(User, on_delete=models.CASCADE, related_name="followers")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = [["follower", "following"]]
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.follower.username} suit {self.following.username}"
+
+
+class TagFollow(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="followed_tags")
+    tag = models.ForeignKey("tags.Tag", on_delete=models.CASCADE, related_name="followers")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = [["user", "tag"]]
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.user.username} suit #{self.tag.name}"

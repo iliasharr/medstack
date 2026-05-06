@@ -5,7 +5,7 @@ import apiClient from '../api/client'
 import { useAuth } from '../hooks/useAuth'
 import type { Question, Answer } from '../types'
 import ReactMarkdown from 'react-markdown'
-import { ThumbsUp, ThumbsDown, CheckCircle, MessageSquare, ArrowLeft, Loader2 } from 'lucide-react'
+import { ThumbsUp, ThumbsDown, CheckCircle, MessageSquare, ArrowLeft, Loader2, Lock, BookmarkPlus } from 'lucide-react'
 import CommentSection from '../components/CommentSection'
 import ReportButton from '../components/ReportButton'
 
@@ -70,6 +70,21 @@ export default function QuestionDetail() {
     },
   })
 
+  const closeQuestion = useMutation({
+    mutationFn: async () => {
+      await apiClient.post(`/questions/${id}/close/`)
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['question', id] }),
+  })
+
+  const followTag = useMutation({
+    mutationFn: async (tagId: number) => {
+      const res = await apiClient.post(`/auth/follow-tag/${tagId}/`)
+      return res.data
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['question', id] }),
+  })
+
   if (isLoading || !question) return <p className="text-gray-500">Chargement...</p>
 
   return (
@@ -91,11 +106,32 @@ export default function QuestionDetail() {
           </div>
           <div className="flex-1">
             <h1 className="text-2xl font-bold text-gray-900">{question.title}</h1>
-            <div className="flex gap-2 mt-2 mb-4">
+            <div className="flex gap-2 mt-2 mb-4 flex-wrap items-center">
               {question.tags.map((t) => (
-                <span key={t.id} className="bg-medical-50 text-medical-700 text-xs px-2 py-0.5 rounded-full">{t.name}</span>
+                <span key={t.id} className="flex items-center gap-1 bg-medical-50 text-medical-700 text-xs px-2 py-0.5 rounded-full">
+                  {t.name}
+                  {user && (
+                    <button
+                      onClick={() => followTag.mutate(t.id)}
+                      title="Suivre ce tag"
+                      className="hover:text-medical-900"
+                    >
+                      <BookmarkPlus className="w-3 h-3" />
+                    </button>
+                  )}
+                </span>
               ))}
-              <span className={`text-xs px-2 py-0.5 rounded-full ${question.status === 'resolved' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>{question.status}</span>
+              <span className={`text-xs px-2 py-0.5 rounded-full ${question.status === 'resolved' ? 'bg-green-100 text-green-700' : question.status === 'closed' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'}`}>{question.status}</span>
+              {user && (user.role === 'moderator' || user.role === 'doctor' || user.id === question.author.id) && question.status !== 'closed' && (
+                <button
+                  onClick={() => closeQuestion.mutate()}
+                  disabled={closeQuestion.isPending}
+                  className="text-xs flex items-center gap-1 text-red-600 hover:underline disabled:opacity-50"
+                >
+                  <Lock className="w-3 h-3" />
+                  Clôturer
+                </button>
+              )}
             </div>
             <div className="prose max-w-none text-gray-700">
               <ReactMarkdown>{question.content}</ReactMarkdown>

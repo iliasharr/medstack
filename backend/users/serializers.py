@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
-from .models import Specialty, Badge
+from .models import Specialty, Badge, Follow, TagFollow
 
 User = get_user_model()
 
@@ -20,6 +20,8 @@ class BadgeSerializer(serializers.ModelSerializer):
 class UserSerializer(serializers.ModelSerializer):
     specialties = SpecialtySerializer(many=True, read_only=True)
     badges = BadgeSerializer(many=True, read_only=True)
+    following_count = serializers.IntegerField(source="following.count", read_only=True)
+    followers_count = serializers.IntegerField(source="followers.count", read_only=True)
 
     class Meta:
         model = User
@@ -27,7 +29,7 @@ class UserSerializer(serializers.ModelSerializer):
             "id", "username", "email", "first_name", "last_name",
             "role", "bio", "reputation_score", "is_verified",
             "inpe_number", "diploma", "specialties", "badges",
-            "avatar", "created_at",
+            "avatar", "created_at", "following_count", "followers_count",
         ]
         read_only_fields = ["reputation_score", "is_verified", "badges"]
 
@@ -58,3 +60,23 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
         user.set_password(password)
         user.save()
         return user
+
+
+class FollowSerializer(serializers.ModelSerializer):
+    following = UserSerializer(read_only=True)
+
+    class Meta:
+        model = Follow
+        fields = ["id", "following", "created_at"]
+
+
+class TagFollowSerializer(serializers.ModelSerializer):
+    tag = serializers.SerializerMethodField()
+
+    class Meta:
+        model = TagFollow
+        fields = ["id", "tag", "created_at"]
+
+    def get_tag(self, obj):
+        from tags.serializers import TagSerializer
+        return TagSerializer(obj.tag).data

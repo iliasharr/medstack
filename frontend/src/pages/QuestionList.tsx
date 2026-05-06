@@ -27,7 +27,7 @@ export default function QuestionList() {
     if (search) {
       setSearchParams({ search })
     }
-  }, [search])
+  }, [search, setSearchParams])
 
   return (
     <div className="space-y-4">

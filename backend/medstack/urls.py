@@ -6,6 +6,9 @@ from .admin import admin_site
 urlpatterns = [
     path("admin/", admin_site.urls),
     path("api/auth/", include("users.urls")),
+    path("api/auth/oauth/", include("dj_rest_auth.urls")),
+    path("api/auth/oauth/registration/", include("dj_rest_auth.registration.urls")),
+    path("accounts/", include("allauth.urls")),
     path("api/questions/", include("questions.urls")),
     path("api/answers/", include("answers.urls")),
     path("api/votes/", include("votes.urls")),

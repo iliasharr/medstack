@@ -3,6 +3,7 @@ from django.shortcuts import get_object_or_404
 from .models import Answer
 from questions.models import Question
 from .serializers import AnswerSerializer
+from notifications.utils import notify_mentions
 
 
 class AnswerListCreateView(generics.ListCreateAPIView):
@@ -15,7 +16,13 @@ class AnswerListCreateView(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         question = get_object_or_404(Question, pk=self.kwargs["question_id"])
-        serializer.save(author=self.request.user, question=question)
+        answer = serializer.save(author=self.request.user, question=question)
+        notify_mentions(
+            answer.content,
+            self.request.user,
+            f"/questions/{question.id}/",
+            "une réponse"
+        )
 
 
 class AnswerDetailView(generics.RetrieveUpdateDestroyAPIView):
