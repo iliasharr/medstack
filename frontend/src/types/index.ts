@@ -8,6 +8,7 @@ export interface User {
   bio: string
   reputation_score: number
   is_verified: boolean
+  is_staff?: boolean
   inpe_number?: string
   diploma?: string
   specialties: Specialty[]

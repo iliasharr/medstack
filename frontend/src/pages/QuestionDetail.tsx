@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import apiClient from '../api/client'
 import { useAuth } from '../hooks/useAuth'
 import type { Question, Answer } from '../types'
 import ReactMarkdown from 'react-markdown'
-import { ThumbsUp, ThumbsDown, CheckCircle, MessageSquare, ArrowLeft, Loader2, Lock, BookmarkPlus } from 'lucide-react'
+import { ThumbsUp, ThumbsDown, CheckCircle, MessageSquare, ArrowLeft, Loader2, Lock, BookmarkPlus, AlertTriangle } from 'lucide-react'
 import CommentSection from '../components/CommentSection'
 import ReportButton from '../components/ReportButton'
 
@@ -16,6 +16,7 @@ export default function QuestionDetail() {
   const { user } = useAuth()
   const [answerContent, setAnswerContent] = useState('')
   const [answerRefs, setAnswerRefs] = useState('')
+  const [answerAiWarning, setAnswerAiWarning] = useState<string | null>(null)
 
   const { data: question, isLoading } = useQuery<Question>({
     queryKey: ['question', id],
@@ -69,6 +70,35 @@ export default function QuestionDetail() {
       setAnswerRefs('')
     },
   })
+
+  const answerAiCheck = useMutation({
+    mutationFn: async (text: string) => {
+      const res = await apiClient.post('/moderation/ai-check/', { text })
+      return res.data as { risk_level: string; message: string }
+    },
+    onSuccess: (data) => {
+      if (data.risk_level === 'high' || data.risk_level === 'medium') {
+        setAnswerAiWarning(data.message)
+      } else {
+        setAnswerAiWarning(null)
+      }
+    },
+  })
+
+  const runAnswerAiCheck = useCallback(
+    (text: string) => { answerAiCheck.mutate(text) },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  )
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (answerContent.length > 20) {
+        runAnswerAiCheck(answerContent)
+      }
+    }, 1500)
+    return () => clearTimeout(timer)
+  }, [answerContent, runAnswerAiCheck])
 
   const closeQuestion = useMutation({
     mutationFn: async () => {
@@ -205,6 +235,21 @@ export default function QuestionDetail() {
           value={answerContent}
           onChange={(e) => setAnswerContent(e.target.value)}
         />
+        {answerAiWarning && (
+          <div className="mt-2 flex items-start gap-2 bg-red-50 border border-red-200 rounded p-3 text-sm text-red-700">
+            <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold">{answerAiWarning}</p>
+              <p className="text-xs mt-1">La plateforme ne remplace pas une consultation médicale. Un modérateur pourra examiner ce contenu.</p>
+            </div>
+          </div>
+        )}
+        {answerAiCheck.isPending && (
+          <p className="text-xs text-gray-400 mt-1 flex items-center gap-1">
+            <Loader2 className="w-3 h-3 animate-spin" />
+            Analyse IA du contenu en cours...
+          </p>
+        )}
         <input
           type="text"
           className="w-full border rounded px-3 py-2 mt-2 text-sm"

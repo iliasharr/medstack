@@ -1,6 +1,6 @@
 import { Link, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { Activity, LogOut, PlusCircle, Search, User, Rss } from 'lucide-react'
+import { Activity, LogOut, PlusCircle, Search, User, Rss, Tag, Shield } from 'lucide-react'
 import NotificationBell from './NotificationBell'
 
 export default function Layout() {
@@ -41,6 +41,22 @@ export default function Layout() {
                 >
                   <Rss className="w-4 h-4" />
                 </Link>
+                <Link
+                  to="/tags"
+                  className="hidden sm:flex items-center gap-1 text-sm hover:underline"
+                  title="Tags médicaux"
+                >
+                  <Tag className="w-4 h-4" />
+                </Link>
+                {(user?.role === 'moderator' || user?.is_staff) && (
+                  <Link
+                    to="/moderation"
+                    className="hidden sm:flex items-center gap-1 text-sm hover:underline text-yellow-200"
+                    title="Tableau de modération"
+                  >
+                    <Shield className="w-4 h-4" />
+                  </Link>
+                )}
                 <Link
                   to="/ask"
                   className="flex items-center gap-1 bg-white text-medical-700 px-3 py-1.5 rounded text-sm font-semibold hover:bg-gray-100 transition"

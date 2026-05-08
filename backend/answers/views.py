@@ -1,9 +1,12 @@
 from rest_framework import generics, permissions
 from django.shortcuts import get_object_or_404
+from django.contrib.auth import get_user_model
 from .models import Answer
 from questions.models import Question
 from .serializers import AnswerSerializer
 from notifications.utils import notify_mentions
+
+User = get_user_model()
 
 
 class AnswerListCreateView(generics.ListCreateAPIView):
@@ -30,3 +33,13 @@ class AnswerDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = AnswerSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
     lookup_field = "pk"
+
+
+class UserAnswerListView(generics.ListAPIView):
+    serializer_class = AnswerSerializer
+    permission_classes = [permissions.AllowAny]
+
+    def get_queryset(self):
+        username = self.kwargs.get("username")
+        user = get_object_or_404(User, username=username)
+        return Answer.objects.filter(author=user).order_by("-created_at")

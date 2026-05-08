@@ -84,7 +84,12 @@ class CloseQuestionView(APIView):
 
     def post(self, request, pk):
         question = get_object_or_404(Question, pk=pk)
-        if request.user.role not in ["moderator", "doctor"] and request.user != question.author:
+        can_close = (
+            request.user.role in ["moderator", "doctor"]
+            or request.user == question.author
+            or request.user.reputation_score >= 500
+        )
+        if not can_close:
             return Response({"error": "Permission refusée."}, status=status.HTTP_403_FORBIDDEN)
         question.status = "closed"
         question.save()

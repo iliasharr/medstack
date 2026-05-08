@@ -6,10 +6,26 @@ from .serializers import ReportSerializer
 from .ai_moderation import analyze_text
 
 
+class IsModeratorOrAdmin(permissions.BasePermission):
+    def has_permission(self, request, view):
+        return request.user.is_authenticated and (
+            request.user.role in ["moderator"] or request.user.is_staff
+        )
+
+
 class ReportListCreateView(generics.ListCreateAPIView):
-    queryset = Report.objects.all()
     serializer_class = ReportSerializer
     permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.role == "moderator" or user.is_staff:
+            status_filter = self.request.query_params.get("status")
+            qs = Report.objects.all().order_by("-created_at")
+            if status_filter:
+                qs = qs.filter(status=status_filter)
+            return qs
+        return Report.objects.filter(reporter=user).order_by("-created_at")
 
     def perform_create(self, serializer):
         serializer.save(reporter=self.request.user)

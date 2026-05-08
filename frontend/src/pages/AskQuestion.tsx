@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import apiClient from '../api/client'
@@ -57,14 +57,20 @@ export default function AskQuestion() {
     },
   })
 
+  const runAiCheck = useCallback(
+    (text: string) => { aiCheck.mutate(text) },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  )
+
   useEffect(() => {
     const timer = setTimeout(() => {
       if (content.length > 20) {
-        aiCheck.mutate(content)
+        runAiCheck(content)
       }
     }, 1500)
     return () => clearTimeout(timer)
-  }, [content, aiCheck])
+  }, [content, runAiCheck])
 
   const createQuestion = useMutation<Question, Error, void>({
     mutationFn: async () => {

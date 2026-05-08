@@ -22,8 +22,8 @@ export default function Profile() {
   const { data: userQuestions } = useQuery<Question[]>({
     queryKey: ['user-questions', username],
     queryFn: async () => {
-      const res = await apiClient.get('/questions/', { params: { search: '', limit: 50 } })
-      const all = (res.data.results || []) as Question[]
+      const res = await apiClient.get('/questions/', { params: { search: '', author: username, limit: 50 } })
+      const all = (res.data.results || res.data) as Question[]
       return all.filter((q) => q.author.username === username)
     },
     enabled: !!profileUser,
@@ -32,17 +32,8 @@ export default function Profile() {
   const { data: userAnswers } = useQuery<Answer[]>({
     queryKey: ['user-answers', username],
     queryFn: async () => {
-      // Fetch all answers via backend endpoint doesn't exist for user answers,
-      // so we fetch questions and scan answers (not ideal but works for demo)
-      const res = await apiClient.get('/questions/', { params: { search: '', limit: 100 } })
-      const allQuestions = (res.data.results || []) as Question[]
-      const answers: Answer[] = []
-      for (const q of allQuestions) {
-        const aRes = await apiClient.get(`/answers/question/${q.id}/`)
-        const questionAnswers = (aRes.data || []) as Answer[]
-        answers.push(...questionAnswers.filter((a) => a.author.username === username))
-      }
-      return answers
+      const res = await apiClient.get(`/answers/user/${username}/`)
+      return (res.data.results || res.data) as Answer[]
     },
     enabled: !!profileUser,
   })

@@ -27,11 +27,11 @@ class UserSerializer(serializers.ModelSerializer):
         model = User
         fields = [
             "id", "username", "email", "first_name", "last_name",
-            "role", "bio", "reputation_score", "is_verified",
+            "role", "bio", "reputation_score", "is_verified", "is_staff",
             "inpe_number", "diploma", "specialties", "badges",
             "avatar", "created_at", "following_count", "followers_count",
         ]
-        read_only_fields = ["reputation_score", "is_verified", "badges"]
+        read_only_fields = ["reputation_score", "is_verified", "is_staff", "badges"]
 
 
 class UserRegistrationSerializer(serializers.ModelSerializer):

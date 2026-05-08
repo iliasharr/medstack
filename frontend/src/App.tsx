@@ -9,6 +9,8 @@ import AskQuestion from './pages/AskQuestion'
 import Profile from './pages/Profile'
 import EditProfile from './pages/EditProfile'
 import Feed from './pages/Feed'
+import ModerationDashboard from './pages/ModerationDashboard'
+import TagsList from './pages/TagsList'
 
 function App() {
   return (
@@ -19,6 +21,8 @@ function App() {
         <Route path="questions" element={<QuestionList />} />
         <Route path="questions/:id" element={<QuestionDetail />} />
         <Route path="ask" element={<AskQuestion />} />
+        <Route path="tags" element={<TagsList />} />
+        <Route path="moderation" element={<ModerationDashboard />} />
         <Route path="profile/:username" element={<Profile />} />
         <Route path="profile/:username/edit" element={<EditProfile />} />
         <Route path="login" element={<Login />} />
