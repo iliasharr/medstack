@@ -27,33 +27,61 @@ Plateforme web collaborative inspirée de Stack Overflow, dédiée au domaine m�
 - [x] Interface d'administration Django personnalisée
 - [x] Privilèges débloqués selon la réputation
 
-## Démarrage rapide
+## Installation & Démarrage
 
-### Backend
+### 1. Cloner le projet
+
+```bash
+git clone https://github.com/iliasharr/medstack.git
+cd medstack
+```
+
+### 2. Backend (Django)
 
 ```bash
 cd backend
+
+# Créer et activer l'environnement virtuel
 python -m venv venv
-# Windows:
-.\venv\Scripts\pip install -r requirements.txt
-.\venv\Scripts\python manage.py migrate
-.\venv\Scripts\python manage.py runserver
+
+# Windows
+.\venv\Scripts\activate
+
+# macOS / Linux
+source venv/bin/activate
+
+# Installer les dépendances
+pip install -r requirements.txt
+
+# ⚠️ IMPORTANT : lancer le script de configuration (migrations + données de démo)
+python setup_project.py
+
+# Démarrer le serveur
+python manage.py runserver
 ```
 
-### Frontend
+### 3. Frontend (React)
 
 ```bash
+# Dans un nouveau terminal, depuis la racine du projet
 cd frontend
 npm install
 npm run dev
 ```
 
-Le frontend est accessible sur `http://localhost:5173` et le backend sur `http://127.0.0.1:8000`.
+- **Frontend** → `http://localhost:5173`
+- **Backend API** → `http://127.0.0.1:8000/api`
+- **Admin Django** → `http://127.0.0.1:8000/admin/`
 
-## Compte démo
+### 4. Comptes de démo (créés automatiquement par setup_project.py)
 
-- **Admin** : `admin` / `admin12345`
-- **Médecin** : `drsmith` / `test12345`
+| Rôle | Identifiant | Mot de passe |
+|------|-------------|--------------|
+| Admin | `admin` | `admin12345` |
+| Médecin vérifié | `drsmith` | `test12345` |
+| Étudiant | `etudiant1` | `test12345` |
+| Patient | `patient1` | `test12345` |
+| Modérateur | `moderateur1` | `test12345` |
 
 ## Auteurs
 
